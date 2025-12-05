@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Study Dashboard</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        background: #050509;
+        color: #f3f3f3;
+        display: flex;
+        flex-direction: column;
+    }
+    h1 {
+        text-align: center;
+        padding: 16px 20px;
+        background: #000000;
+        color: #ffffff;
+        margin: 0;
+        border-bottom: 1px solid #222;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    #controls {
+        padding: 10px 0 6px;
+        background: #050509;
+        border-bottom: 1px solid #111;
+    }
+    #search {
+        width: 90%;
+        padding: 10px;
+        margin: 0 auto 10px;
+        display: block;
+        font-size: 16px;
+        border-radius: 6px;
+        border: 1px solid #333;
+        background: #111118;
+        color: #eee;
+        outline: none;
+    }
+    #search::placeholder {
+        color: #777;
+    }
+    #progressBar {
+        width: 90%;
+        margin: 0 auto;
+        background: #15151d;
+        height: 18px;
+        border-radius: 9px;
+        overflow: hidden;
+        border: 1px solid #333;
+    }
+    #progress {
+        background: #4caf50;
+        height: 100%;
+        width: 0%;
+        transition: width 0.2s ease;
+    }
+    #stats {
+        text-align: center;
+        margin: 6px 0 4px;
+        font-weight: bold;
+        color: #bbbbbb;
+        font-size: 13px;
+    }
+    /* Scrollable tasks area */
+    #listWrapper {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 8px 0 12px;
+    }
+    #list {
+        width: 95%;
+        max-width: 900px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    /* Custom scrollbar (WebKit browsers) */
+    #list::-webkit-scrollbar {
+        width: 8px;
+    }
+    #list::-webkit-scrollbar-track {
+        background: #080812;
+    }
+    #list::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+    }
+    #list::-webkit-scrollbar-thumb:hover {
+        background: #444;
+    }
+
+    .item {
+        background: #111118;
+        margin: 6px 0;
+        padding: 10px 12px;
+        border-radius: 8px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid #222;
+        font-size: 14px;
+        line-height: 1.3;
+    }
+    .item label {
+        cursor: pointer;
+        flex: 1;
+    }
+    input[type="checkbox"] {
+        transform: scale(1.3);
+        cursor: pointer;
+        accent-color: #4caf50;
+    }
+</style>
+</head>
+<body>
+
+<h1>📘 Learning Progress Dashboard</h1>
+
+<div id="controls">
+    <input type="text" id="search" placeholder="Search topics..." onkeyup="filterList()">
+    <div id="progressBar"><div id="progress"></div></div>
+    <p id="stats"></p>
+</div>
+
+<div id="listWrapper">
+    <div id="list"></div>
+</div>
+
+<script>
+const roadmap = `
+Welcome To The Course2:44
+Complete Materials0:04
+Anaconda Installation11:34
+Getting Started With VS Code12:53
+Getting Started With VS Code10:36
+Different Ways of Creating Virtual Environment8:21
+Solve Conda Not Recognized Isssue0:04
+Python Basics-Syntax And Semantics20:17
+Variables In Python18:55
+Basics Data Types In Python9:52
+Operators In Python16:17
+Coding Excercise And Assignments0:07
+Conditional Statements (if, elif, else)21:03
+Loops In Python28:03
+Coding Excercise And Assignments0:07
+List And List Comprehension In Python37:07
+List Practice Code And Assignment0:06
+Tuple In Python22:34
+Tuple Assignment And Practise Code0:06
+Sets In Python21:05
+Sets Assignment and Practise Code0:06
+Dictionaries In Python38:19
+Dictionaries Assignments And Practise Questions0:06
+Real world Usecases Of List9:50
+Getting Started With Functions24:21
+More Coding Example With Functions28:03
+Lambda Function In Python9:44
+Map Function In Python11:08
+Filter Function In Python9:00
+Functions Assignments and Practise Content0:01
+Celsius To Fahrenheit
+Area of a Rectangle
+Distance Covered by a Vehicle
+Number of Rounds of Lift
+Line Equation
+Sum of List Elements
+Largest Element in a List
+Remove Duplicate in a List
+Check if all elements in a List are Unique
+Reverse a List
+Number of Odd and Even Elements in a list
+Check if List is Subset of Another List
+Maximum Difference between 2 consecutive elements in a List
+Merge two sorted List
+Rotate a List
+Merge 2 list into Dictionary
+Merge Multiple Dictionary
+Words Frequency in a Sentence
+Palindromic Tuple
+Merge Dictionaries with Common Keys
+Import Modules And Packages In Python17:06
+Standard Library Overview17:44
+Packages Assignment And Practise Questions With Solutions0:02
+File Operation In Python17:07
+Working With File Paths8:43
+File handling Operation Assignment With Solutions0:03
+Exception Handling With try except else and finally blocks25:00
+Exception Handling Practise Assignments And Solution0:03
+Classes And Objects In Python22:55
+Classes And Objects Practise Questions And Solutions0:03
+Inheritance In OOPS19:00
+Polymorphism In OOPS19:08
+Encapsulation In OOPS22:12
+Abstraction In OOPS9:09
+Practise Assignments With Solutions0:04
+Magic Methods In Python8:03
+Operator Overloading In Python8:32
+Custom Exception Handling7:05
+Complete OOPS Practise Question With Solutions0:04
+Iterators In Python6:25
+Generators With Practical Implementation11:06
+Function Copy,Cloures And Decorators21:15
+Advance Python Practise Questions And Solutions0:05
+Numpy In Python28:16
+Pandas- DataFrame And Series29:09
+Data Manipulation With Pandas And Numpy24:38
+Reading Data From Various Data Source Using Pandas15:04
+Data Visualization With Matplotlib30:35
+Data Visualization With Seaborn18:47
+Pandas And Numpy Assignments And Solutions0:10
+SQLITE3 Assignments And Solutions0:02
+Crud Operation With SQLite3 And Python16:56
+Logging Practical Implementation In Python14:37
+Logging With Multiple Loggers4:40
+Logging With A Real World Example7:43
+Logging Assignments And Solutions
+What Is Process And Threads14:02
+Multithreading Practical Implementation With Python11:48
+Multiprocessing Practical Implementation With Python6:47
+Thread Pool Executor and Process Pool7:43
+Implement Web Scraping Usecase With Multithreading9:35
+Real World Usecase Implementation With MultiProcessing6:29
+Memory Allocation And DeallocationGarbage collection and Best Practises20:47
+Introduction To Flask Framework12:13
+Understanding Simple Flask App Skeleton12:40
+Integrating HTML With Flask Web App9:09
+Working With HTTP Verbs Get And Post11:38
+Building Dynamic Url ,Variables Rule And Jinja 2 Template Engine37:09
+Working With Rest API's And HTTP Verbs Put And Delete23:40
+Building Web App Using Streamlit17:25
+Example Of ML App With Streamlit Web App8:21
+What is Statistics And its Application9:02
+Types Of Statistics8:05
+Population Vs Sample Data4:02
+Measure Of Central Tendency11:02
+Measure Of Dispersion11:27
+Why Sample Variance Is Divided By n-1?8:27
+Standard Deviation6:19
+What Are Variables?8:42
+What are Random Variables8:23
+Histograms- Descriptive Statistics8:38
+Percentile And Quartiles- Descriptive Statistics10:47
+5 Number Summary-Descriptive Statistics10:01
+Correlation And Covariance39:17
+Addition Rule (For Mutual And Non Mutual Exclusive Events)12:51
+Probability-Multiplication Rule(Independent And Dependent Events)8:58
+The Relationship Between PDF,PMF And CDF31:33
+Types Of Probability Distribution8:02
+Bernoulli Distribution24:24
+Binomial Distribution16:33
+Poisson Distribution13:26
+Normal/ Gaussian Distribution14:53
+Standard Normal Distribution And Z Score14:30
+Uniform Distribution15:04
+Log Normal Distribution10:53
+Power Law Distribution7:48
+Pareto Distribution5:32
+Central Limit Theorem10:52
+Estimates6:57
+Hypothesis Testing And Mechanism7:19
+What is P value?12:08
+Z Test- Hypothesis Testing27:02
+Student t Distribution5:19
+T Stats With T test Hypothesis Testing10:39
+Z test Vs T test3:37
+Type 1 And Type 2 Error5:00
+Bayes Theorem9:42
+Confidence Interval And MArgin Of Error8:21
+What is Chi Square Test8:19
+ChiSquare Goodness OF Fit12:03
+Annova Test4:54
+Assumptions Of Annova4:54
+Types Of Annova7:48
+Partioning Of Variance In Annova24:00
+Handling Missing Values20:13
+Handling Imbalanced Dataset12:42
+Handling Imbalanced Dataset Using Smote13:50
+Handling Outliers Using Python8:22
+Data Encoding- Nominal Or OHE13:21
+Label And Ordinal Encoding9:53
+Target Guided Ordinal Encoding5:24
+Red Wine Dataset EDA23:31
+EDA And Feature Engineering Flight Price Dataset30:13
+Data Cleaning With Google Playstore Dataset26:09
+Part 2- EDA Google Play Store Cleaned Dataset18:48
+Introduction To Machine Learning8:48
+Types of ML Techniques15:27
+Equation of Line, 3d, and Hyperplane13:41
+Distance of a point from a plane7:03
+Instance based Vs Model based learning16:19
+Simple Linear Regression Introduction5:57
+Understanding Simple Linear regression Equations8:31
+Cost Function19:51
+Convergence Algorithm11:32
+Convergence Algorithm Part 0213:10
+Multiple Linear regression6:30
+Performance Metrics16:46
+MSE, MAE, RMSE22:33
+Overfitting and Underfitting10:49
+Linear Regression with OLS21:39
+Simple Linear Regression Practical46:27
+Multiple Linear regression Practical32:13
+Polynomial Regression Intuition11:27
+Polynomial Regression Implementation22:34
+Pipeline in Polynomial5:20
+Ridge Regression16:08
+Lasso & ElasticNet8:55
+Types Of cross Validation18:55
+Cleaning the Dataset22:33
+EDA and Feature Engineering25:50
+Feature Selection17:29
+Model Training8:43
+Hyperparameter tuning11:37
+Basic Simple Linear Regression Project41:23
+Multiple Linear Regression Projects With Assumptions27:21
+Basic Regression Project From Scratch-EDA And Feature Engineering17:21
+Model Training With Cross Validation Using Lasso Regression24:48
+Model Training With Ridge and Elastic net With Cross Validation5:23
+Model Pickling In ML Project3:05
+End To End ML Project Implementation32:02
+Project Deployment In AWS12:57
+Can Linear Regression Solve Classifier Problem11:46
+Logistic Regression Indepth Math Intuition18:30
+Performance Metrics (Classification)23:26
+Logistic Regression OVR10:05
+Logistic Regression Implementation13:28
+Grid Search Hyper Parameter12:31
+Randomised Search CV4:47
+Logistic OVR Practical4:18
+Logistic Imbalanced Dataset9:47
+Logistic Regression ROC18:40
+Introduction to support vector Machine8:55
+SoftMargin and Hard Margin2:29
+SVM Maths Intuition12:05
+SVC Cost function6:50
+Support Vector Regression10:23
+SVM Kernels10:41
+Support Vector Classifiers18:10
+SVM Kernels implementation13:34
+Support Vector Regression Implementation21:00
+Understanding Baye's Theorem34:32
+Variants Of Naive Baye's11:24
+Naive Baye's Practical Implementation10:10
+KNN Classification And Regression Indepth Intuition15:37
+Optimization Of KNN- KDtree And Ball Tree Indepth Intuition14:58
+KNN Classifier And Regressor Practical6:16
+Introduction TO Decision Tree12:42
+Entropy and Gini Impurity11:31
+Information Gain9:07
+Entropy vs Gini impurity2:48
+Decision Tree Split for Numerical Features4:58
+Post Pruning & Pre Pruning8:23
+Decision Tree Regression21:21
+Decision Tree Implementation16:53
+Decision tree Prepruning8:27
+Diabetes Prediction Using Decision Tree Regressor10:41
+Bagging & Boosting Ensemble Techniques14:32
+Random Forest Regression12:05
+Problem Classification3:15
+Feature Engineering Part 0113:19
+Feature Engineering Part 028:49
+Model Training Step11:49
+Random Forest Regression Project-Problem Statement2:07
+Feature Engineering11:54
+Model Training6:57
+Introduction to Adaboost ML algorithm11:50
+Creating Decision Tree Stump7:34
+Performance of Decision Tree Stump8:07
+Updating Weights5:19
+Normalising Weights and Assigning Bins6:12
+Selecting New Datapoints for Next tree6:27
+Final Prediction for Adaboost4:42
+Adaboost Model Training11:40
+Adaboost Regressor Model Training7:59
+Gradient Boosting Regression14:37
+Gradient Boost Classifier Training8:44
+Gradient Boost Regression Model Training10:18
+Xgboost Classification Indepth Intuition28:51
+Xgboost Regressor21:35
+Model Training Xgboost8:02
+Xgboost Regressor Training5:28
+Introduction To Unsupervised Machine Learning7:50
+Curse Of Dimensionality14:10
+Feature Selection and Extraction17:50
+PCA Geometric Intuition16:28
+PCA Maths Intuition 0111:28
+Eigen Decomposition on Covariance Matrix16:51
+PCA Implementation12:15
+Kmeans Clustering Geometric Intuition12:32
+How to Find K Values10:38
+Random Initialisation Trap(Kmeans++)5:07
+K means Clustering Implementation20:14
+Hierarichal Clustering15:11
+Agglomerative Clustering Implementation13:53
+Kmeans vs Hierarical Mean Clustering3:46
+How DBSCAN Works9:14
+Examples After Applying DBSCAN2:43
+Pros and Cons Of DBSCAN6:59
+DBSCAN Clustering Implementation6:14
+Silhoutte Clustering Intuition8:47
+Anomaly Detection Using Isolation Forest Indepth Intuition22:33
+DBSCAN Clustering Anomaly Detection7:59
+Local Outlier Factor Anomaly Detection7:18
+Dockers Series0:59
+Dockers and What is Containers12:20
+Docker image vs Containers5:44
+Docker vs Virtual Machines7:46
+Docker Installation11:58
+Docker Basic Commands19:02
+Creating a Docker Image14:19
+Push Docker Image to Docker Hub8:30
+Docker Compose18:31
+Introduction, Installation and Basic Commands (Git)20:30
+Git Merge, Push, Checkout and Log with commands13:08
+Resolving Git Branch Merge Conflict17:35
+End To End ML Project With Deployment-Github And Code Set Up37:56
+Implementing Project Structure, Logging And Exception Handling33:39
+Discussing Project Problem Statement,EDA And Model Training37:50
+Data Ingestion Implementation26:06
+Data Transformation Using Pipelines Implementation37:08
+Model Trainer Implementation24:41
+Model Hyperparameter Tuning Implementation6:44
+Building Prediction Pipeline26:53
+ML Project Deployment Using AWS Beanstalk17:27
+Deployment EC2 Instance With ECR41:53
+Deployment Azure With Container And Images24:31
+Project Structure Set up With Environment18:06
+Github Repository Set Up With VS Code12:04
+Packaging the Project With Setup.py16:34
+Logging And Exception Handling Implementation14:28
+Introduction To ETL Pipelines8:03
+Setting Up MongoDb Atlas12:09
+ETL Pipeline Setup With Python21:40
+Data Ingestion Architecture5:19
+Implementing Data Ingestion Configuration18:10
+Implementing Data Ingestions Component34:27
+Implementing Data Validation-Part 128:03
+Implementing Data Validation-Part 234:58
+Data Transformation Architecture18:54
+Data Transformation Implementation30:50
+Model Trainer Implementation- Part 124:44
+Model Trainer And Evaluation With Hyperparameter Tuning20:16
+Model Experiment Tracking With MLFLOW16:23
+MLFLOW Experiment Tracking With Remote Respository Dagshub10:02
+Model Pusher Implementation4:11
+Model Training Pipeline Implementation27:27
+Batch Prediction Pipeline Implementation11:33
+Final Model And Artifacts Pusher To AWS S3 buckets19:53
+Building Docker Image And Github Actions10:35
+Github Action-Docker Image Push to AWS ECR Repo Implementation18:15
+Final Deployment To EC2 instance23:56
+Getting Started With MLOPS With MLFlow And Dagshub With Project40:48
+Data Versioning Control Implementation24:40
+Building Data Science Projects With BentoML28:34
+Roadmap to Learn NLP for Machine Learning16:14
+Practical Use cases of NLP5:33
+Tokenisation and Basic Terminologies10:32
+Tokenisation Practicals13:56
+Text Preprocessing Stemming using NLTK19:55
+Text Preprocessing Lemmatization NLTK9:47
+Text Preprocessing Stopwords19:36
+Parts of Speech Tagging Using NLTK11:25
+Named Entity Recognition6:22
+What's Next?10:58
+One Hot Encoding Intuition8:14
+Advantages and Disadvantages of OHE12:04
+Bag of Words Intuition9:55
+Advantages and Disadvantages BOW9:49
+BOW implementation using NLTK20:33
+N Grams6:55
+N Gram BOW Implementation Using NLTK6:43
+TF-IDF Intuition10:22
+Advantages and Disadvantages of TF-IDF5:08
+TFIDF Practical implementation Python6:45
+Word Embeddings6:49
+Word2Vec Intuition18:10
+Word2Vec Cbow Intuition20:15
+SkipGram Indepth Intuition9:50
+Advantages of Word2Vec4:23
+AvgWord2vec Indepth Intuition6:32
+Word2vec Practical Implementation Gensim7:30
+Spam ham Project using BOW12:14
+Spam And Ham Project Using TFidf4:49
+Best Practises For Solving ML Problems10:15
+Part 1-Text Classification With Word2vec And AvgWord2vec18:20
+Part 2- Text Classification With Word2vec And AvgWord2vec15:16
+Part 1-Kindle Review Sentiment Analysis21:51
+Part 2- Kindle Review Sentiment Analysis7:47
+Introduction To Deep Learning8:07
+Why Deep Learning is getting Popular12:45
+Perceptron Intuition18:20
+Advantages and Disadvantages of Perceptron6:50
+ANN Intuition and Learning21:21
+Back Propogation and Weight Updation19:56
+Chain Rule of Derivatives11:03
+Vanishing Gradient Problem and Sigmoid21:26
+Sigmoid Activation Function7:59
+Sigmoid Activation Function 2.013:49
+Tanh Activation Function6:54
+Relu activation Function10:52
+Leaky Relu and Parametric Relu4:35
+ELU Activation Function4:07
+Softmax For Multiclass Classification11:35
+Which Activation Function To Apply When5:22
+Loss Function Vs Cost Function6:51
+Regression Cost Function16:35
+Loss Function Classification Problem20:29
+Which Loss Function To Use When3:42
+Gradient Descent Optimisers12:12
+SGD7:29
+Mini Batch With SGD10:16
+SGD With Momentum12:20
+Adagrad8:15
+RMSPROP6:17
+Adam Optimiser6:36
+Exploding Gradient Problem10:11
+Weight Initialisation Techniques11:57
+Dropout Layers12:10
+CNN Introduction8:06
+Human Brain Vs CNN7:23
+All you need to Know about Images6:37
+Convolution Operation In CNN15:46
+Padding In CNN5:51
+Operation Of CNN Vs ANN7:33
+Max, Min and Average Pooling10:06
+Flattening and Fully Connected Layers7:37
+CNN example with RGB4:18
+Discussing Classification Problem Statement And Setting Up Vs Code12:45
+Feature Transformation Using Sklearn With ANN24:42
+Step By Step Training With ANN With Optimizer and Loss Functions38:44
+Prediction With Trained ANN Model14:50
+Integrating ANN Model With Streamlit Web APP8:09
+Deploying Streamlit web app with ANN Model4:47
+ANN Regression Practical Implementation16:45
+Finding Optimal Hidden Layers And Hidden Neurons In ANN16:20
+Introduction To NLP In Deep Learning17:32
+Understanding RNN Architecture- RNN Vs ANN21:36
+Forward Propogation With Time In RNN Training20:24
+Backward Propogation With Time In RNN Training31:41
+Problems With RNN29:07
+Problem Statement (RNN Project)7:16
+Getting Started With Word Embedding Layers14:51
+Implementing Word Embedding With Keras Tensorflow18:19
+Loading And Understanding IMDB Dataset And Feature Engineering14:21
+Training Simple RNN With Embedding Layer7:43
+Prediction From Trained Simple RNN7:33
+End To End Streamlit Web App Integrated With RNN And deployment8:43
+Why LSTM RNN20:52
+LSTM RNN Architecture12:10
+Forget Gate In LSTM RNN15:00
+Input Gate And Candidate Memory In LSTM RNN11:46
+Output Gate In LSTM RNN8:55
+Training Process In LSTM RNN16:38
+Variants Of LSTM RNN13:44
+GRU RNN Complete Indepth Intuition27:18
+Discussing Problem Statement (LSTM Project)4:50
+Data Collection And Data Processing16:52
+LSTM Neural Network Model Training9:05
+Prediction From LSTM Model6:57
+Streamlit Webapp Integration With LSTM Trained Model5:59
+GRU RNN Variant Practical Implementation2:03
+Bidirectional RNN Architecture and Intuition23:07
+Indepth Intuition Of Encoder And Decoder-Sequence to Sequence Architecture31:06
+Problems With Encoder And Decoder10:14
+Attention Mechanism Indepth Architecture Explanation28:50
+Plan Of Action (Transformers)4:10
+What And Why To Use Transformers18:30
+Understanding the basic architecture of transformers14:13
+Self Attention Layer Working1:02:12
+Multi Head Attention10:19
+Feed Forward Neural Network With Multi Head Attention8:42
+Positional Encoding Indepth Intuition30:24
+Layer Normalization33:36
+Layer Normalization Examples7:48
+Complete Encoder transformer architecture22:05
+Decoder Transformer- Plan Of Action8:31
+Decoder Transformer- Masked Multi Head Attention Working53:10
+Encoder Decoder Multi Head Attention14:21
+Final Decoder Linear And Softmax Layer13:44
+Requirements
+`;
+
+// Build list
+const items = roadmap.trim().split("\n").filter(t => t.trim().length > 0);
+const container = document.getElementById("list");
+
+items.forEach((text, index) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    const safeText = text.trim().replace(/^\*+\s*|^-+\s*/,''); // remove leading * or -
+    div.innerHTML = `<input type="checkbox" id="chk${index}"> <label for="chk${index}">${safeText}</label>`;
+    container.appendChild(div);
+
+    if (localStorage.getItem("chk" + index) === "true") {
+        document.getElementById("chk" + index).checked = true;
+    }
+    document.getElementById("chk" + index).addEventListener("change", update);
+});
+
+function update() {
+    let checked = 0;
+    items.forEach((_, i) => {
+        const box = document.getElementById("chk" + i);
+        if (!box) return;
+        localStorage.setItem("chk" + i, box.checked);
+        if (box.checked) checked++;
+    });
+    const percent = (checked / items.length) * 100;
+    document.getElementById("progress").style.width = percent + "%";
+    document.getElementById("stats").innerText = `${checked} / ${items.length} completed (${percent.toFixed(1)}%)`;
+}
+update();
+
+function filterList() {
+    const q = document.getElementById("search").value.toLowerCase();
+    document.querySelectorAll(".item").forEach(item => {
+        const label = item.querySelector("label");
+        const text = label ? label.innerText.toLowerCase() : item.innerText.toLowerCase();
+        item.style.display = text.includes(q) ? "" : "none";
+    });
+}
+</script>
+
+</body>
+</html>
